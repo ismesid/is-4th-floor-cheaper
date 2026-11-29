@@ -84,3 +84,45 @@ def check(rhs_terms: list[str], data: pd.DataFrame, f4_term: str = PROTECTED, ev
             if full == X.shape[1]:
                 return dict(terms=terms, dropped=dropped, estimable=True, reason="")
     return dict(terms=terms, dropped=dropped, estimable=False, reason="刪完清單仍秩不足")
+
+
+def within_check(rhs_terms: list[str], data: pd.DataFrame, groups, f4_term: str = PROTECTED, eval_env=0, tol: float = 1e-10) -> dict:
+    """依據 plan/extra_analysis/EX04_同棟比較/v2.md(tag: EX04-v2-locked)第 6 節。
+
+    組內轉換後的設計矩陣檢查(不修改上面的 check() 與 DROP_ORDER):
+    1. patsy 建設計矩陣(含截距)後刪掉截距；2. 每欄減同組平均；
+    3. 轉換後全為 0(|值| < tol)的欄刪除(f4 全為 0 → 無法估計);一個 term 的欄全被刪 → 該 term 記為刪除；
+    4. 再套 IN04 v4 的演算法(f4 在相依關係中 → 無法估計；否則依 DROP_ORDER 只刪「刪掉後秩不變」的 term)。
+    回傳 {'X': 轉換後矩陣, 'dropped': [...], 'estimable': bool, 'reason': str}。
+    """
+    env = patsy.EvalEnvironment.capture(eval_env + 1) if isinstance(eval_env, int) else eval_env
+    X = _design(list(rhs_terms), data, env)
+    term_cols = {t: list(X.columns[sl]) for t, sl in X.design_info.term_name_slices.items() if t != "Intercept"}
+    X = X.drop(columns=["Intercept"])
+    g = pd.Series(np.asarray(groups), index=X.index)
+    Xw = X - X.groupby(g.values).transform("mean")
+    dropped: list[str] = []
+    zero = [c for c in Xw.columns if np.all(np.abs(Xw[c].values) < tol)]
+    if f4_term and any(c in zero for c in term_cols.get(f4_term, [])):
+        return dict(X=Xw, dropped=dropped, estimable=False, reason=f"{f4_term} 組內轉換後全為 0")
+    Xw = Xw.drop(columns=zero)
+    for t, cols in term_cols.items():
+        term_cols[t] = [c for c in cols if c not in zero]
+        if not term_cols[t]:
+            dropped.append(t)
+    full = np.linalg.matrix_rank(Xw.values)
+    if full == Xw.shape[1]:
+        return dict(X=Xw, dropped=dropped, estimable=True, reason="")
+    if f4_term:
+        if np.linalg.matrix_rank(Xw.drop(columns=term_cols[f4_term]).values) == full:
+            return dict(X=Xw, dropped=dropped, estimable=False, reason=f"{f4_term} 在線性相依關係中")
+    for t in DROP_ORDER:
+        cols = term_cols.get(t, [])
+        if not cols or t in dropped:
+            continue
+        if np.linalg.matrix_rank(Xw.drop(columns=cols).values) == full:
+            Xw = Xw.drop(columns=cols); dropped.append(t)
+            full = np.linalg.matrix_rank(Xw.values)
+            if full == Xw.shape[1]:
+                return dict(X=Xw, dropped=dropped, estimable=True, reason="")
+    return dict(X=Xw, dropped=dropped, estimable=False, reason="刪完清單仍秩不足")
