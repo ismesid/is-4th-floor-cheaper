@@ -132,6 +132,7 @@ def stage2(sample: str, outdir: Path) -> None:
     df = sample_df(sample, drop_price=False)
     asg = pd.read_csv(ap, dtype={"編號": str})
     df = df.merge(asg, on="編號", how="inner", validate="1:1")
+    df.attrs["sample"] = sample
     df["_g"] = pd.factorize(df.building_id)[0]
     prov = provenance(PLAN, SCRIPT, df)
 
