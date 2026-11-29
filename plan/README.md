@@ -6,7 +6,8 @@
 
 ```
 提出問題 → AI 寫計畫 v1 → 獨立 AI 第一次審查 → 修改成 v2
-        → 獨立 AI 第二次審查 → 通過 → Pull Request 由 repo 管理者 ismesid 合併
+        → 獨立 AI 第二次審查 → 通過 → 獨立 AI 整體方向審查 → 通過
+        → Pull Request 合併(ismesid,或依整體方向審查由 AI 合併)
         → 合併並打 tag(例如 IN02-v2-locked)→ 鎖定 → 才能寫程式
 ```
 
@@ -126,3 +127,4 @@ plan/
 ` 被寫成真正的換行字元),只改字元、不改規則，未再送審 |
 | 2026-11-27 | PRE01 v2、PRE02 v3 鎖定:PR #1 由組員 `james20051004-ship-it` 合併(merge commit `9a46dc1`)。GitHub 上未留下 Approve 審核紀錄，經負責人 `ismesid` 決定，以組員合併視為確認，打 tag `PRE01-v2-locked`、`PRE02-v3-locked` |
 | 2026-11-29 | PRE01 清理程式、PRE02 切分程式完成並執行(`ismesid`);結果見 `analysis/preprocessing/PRE01/`、`PRE02/` |
+| 2026-11-29 | 規則:新增整體方向審查，通過後可由 AI 合併並鎖定(`ismesid` 授權) |
