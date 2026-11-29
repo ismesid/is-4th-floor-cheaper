@@ -1,0 +1,6 @@
+# 計畫:plan/inclass_analysis/IN02_雙因子ANOVA_忌諱與電梯/v7.md(tag IN02-v7-locked)
+# 程式:code/inclass_analysis/in02_anova.py
+# 執行時間:2026-11-30 00:24:52
+# 樣本:確認樣本 18132 筆
+hypothesis,estimate,se,n,n_buildings,sample,plan
+H-P1,-0.0169022021599849,0.00961901637540677,9365,7427,confirm,IN02 v7

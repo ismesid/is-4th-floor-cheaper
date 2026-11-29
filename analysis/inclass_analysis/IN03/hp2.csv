@@ -1,0 +1,6 @@
+# 計畫:plan/inclass_analysis/IN03_複迴歸_控制條件/v6.md(tag IN03-v6-locked)
+# 程式:code/inclass_analysis/in03_regression.py
+# 執行時間:2026-11-30 00:24:56
+# 樣本:確認樣本 59686 筆
+hypothesis,estimate,se,n,n_buildings,sample,plan
+H-P2,0.004315722360854293,0.002602209610464622,59686,40203,confirm,IN03 v6
