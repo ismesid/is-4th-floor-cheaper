@@ -38,17 +38,17 @@
 |---|---|---|---|---|---|---|---|
 | preprocessing | PRE01 | 資料清理與變數定義 | `ismesid` | v2 | 完成 | `PRE01-v2-locked` | 程式完成(PR #4,2026-11-29) |
 | preprocessing | PRE02 | 樣本切分與分析總則 | `ismesid` | v3 | 完成 | `PRE02-v3-locked` | 程式完成(PR #5,2026-11-29) |
-| inclass_analysis | IN01 | t 檢定：現象確認 | `ismesid` | v4 | 修改中(待第三次審查) | | |
+| inclass_analysis | IN01 | t 檢定：現象確認 | `ismesid` | v4 | 第三次審查通過，整體方向審查中 | | |
 | inclass_analysis | IN02 | 雙因子 ANOVA:忌諱還是電梯(主要假設 H-P1) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | inclass_analysis | IN03 | 複迴歸：控制條件後的 4 樓效果(主要假設 H-P2) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | inclass_analysis | IN04 | 子樣本與敏感度分析(小組提出的分組想法) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | extra_analysis | EX02 | k-means 分群 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v3 | 修改中(待第二次審查) | | |
+| extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 修改中(待第三次審查) | | |
 
 狀態依序是：未開始 → 草稿 → 第一次審查 → 修改中 → 第二次審查 → 待使用者確認 → 鎖定 → 執行中 → 完成(另有：偏離，需新版本)。
 
-**依賴關係**:PRE01 → PRE02 → IN01–IN03 → IN04;EX01、EX02 依賴 IN03 的模型式;EX03 只依賴 PRE01、PRE02,可以最早開始。
+**依賴關係**:PRE01 → PRE02 → IN01–IN03 → IN04;EX01、EX02 依賴 IN03 的模型式;EX03 只依賴 PRE01、PRE02,但要等 IN01–IN04、EX01、EX02 全部鎖定或撤回後才執行。
 
 ## 小組疑慮與對應計畫(11/20 對話紀錄)
 
