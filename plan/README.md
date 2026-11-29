@@ -17,7 +17,7 @@
 
 ## 目前狀態
 
-- **最新計畫**:PRE01 v2、PRE02 v3 已**鎖定**(2026-11-27,tag `PRE01-v2-locked`、`PRE02-v3-locked`)。其餘 7 份仍是 v1 草稿。
+- **最新計畫**:9 份計畫全部**鎖定**(2026-11-30)。
 - **下一步**:下游計畫(IN01–IN04、EX01–EX03)依 PRE01 v2、PRE02 v3 修改並送審。EX03 只依賴 PRE01、PRE02,可以最先鎖定；但要等 IN01–IN04、EX01、EX02 全部鎖定或撤回後才執行(EX03 v3 第 7 節)。
 - **前處理已完成**(2026-11-29):主要分析樣本 72,008 筆；探索 12,322 筆、確認 59,686 筆(main)。`data/processed/` 待 `ismesid` 上傳雲端並填入 `data/README.md`。
 - **連帶要改的下游計畫**(PRE02 v3 第三次審查 S5、S6 補充:IN01 的 Welch t 檢定要改成 OLS + 叢集穩健標準誤；各計畫第 7 節同時寫出雙尾 m 與 TOST m;IN03 補 H-P1/H-P2 對照表):IN02 的判讀改用 PRE02 v2 的分類表(「Holm 後顯著」);IN03 的 M4 不可同時放 `elevator` 和 `C(btype)`;IN03、IN04 要寫明用哪一個增建變數;IN04 S5、S6 改用 PRE01 v2 的旗標、`age0`/`age_neg` 和 `price_ping_total`;各計畫第 7 節寫出各族的 m。
@@ -39,11 +39,11 @@
 | preprocessing | PRE01 | 資料清理與變數定義 | `ismesid` | v2 | 完成 | `PRE01-v2-locked` | 程式完成(PR #4,2026-11-29) |
 | preprocessing | PRE02 | 樣本切分與分析總則 | `ismesid` | v3 | 完成 | `PRE02-v3-locked` | 程式完成(PR #5,2026-11-29) |
 | inclass_analysis | IN01 | t 檢定：現象確認 | `ismesid` | v4 | 鎖定(依整體方向審查) | `IN01-v4-locked` | |
-| inclass_analysis | IN02 | 雙因子 ANOVA:忌諱還是電梯(主要假設 H-P1) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| inclass_analysis | IN03 | 複迴歸：控制條件後的 4 樓效果(主要假設 H-P2) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| inclass_analysis | IN04 | 子樣本與敏感度分析(小組提出的分組想法) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| extra_analysis | EX02 | k-means 分群 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
+| inclass_analysis | IN02 | 雙因子 ANOVA:忌諱還是電梯(主要假設 H-P1) | `ismesid` | v7 | 鎖定(依最後審查) | `IN02-v7-locked` | |
+| inclass_analysis | IN03 | 複迴歸：控制條件後的 4 樓效果(主要假設 H-P2) | `ismesid` | v6 | 鎖定(依最後審查) | `IN03-v6-locked` | |
+| inclass_analysis | IN04 | 子樣本與敏感度分析(小組提出的分組想法) | `ismesid` | v4 | 鎖定(依最後審查) | `IN04-v4-locked` | |
+| extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v6 | 鎖定(依最後審查) | `EX01-v6-locked` | |
+| extra_analysis | EX02 | k-means 分群 | `ismesid` | v4 | 鎖定(依最後審查) | `EX02-v4-locked` | |
 | extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 鎖定(依整體方向審查) | `EX03-v4-locked` | |
 
 狀態依序是：未開始 → 草稿 → 第一次審查 → 修改中 → 第二次審查 → 待使用者確認 → 鎖定 → 執行中 → 完成(另有：偏離，需新版本)。
@@ -144,3 +144,4 @@ plan/
 | 2026-11-29 | PRE01 清理程式、PRE02 切分程式完成並執行(`ismesid`);結果見 `analysis/preprocessing/PRE01/`、`PRE02/` |
 | 2026-11-29 | 規則:新增整體方向審查，通過後可由 AI 合併並鎖定(`ismesid` 授權) |
 | 2026-11-29 | IN01 v4、EX03 v4 通過方法審查與整體方向審查，依整體方向審查鎖定(tag `IN01-v4-locked`、`EX03-v4-locked`);README 加入確認樣本的開跑條件 |
+| 2026-11-30 | IN02 v7、IN03 v6、IN04 v4、EX01 v6、EX02 v4 鎖定。IN02 v7、EX01 v6 依最後審查意見修正措辭 / 實作細節後鎖定，未再送審(AGENTS.md 節省用量規則);IN03 v6、IN04 v4、EX02 v4 最後審查(含整體方向)通過。IN02 新增 DiD₃₄、IN03 新增 Q3d,皆由 `ismesid` 選定 |

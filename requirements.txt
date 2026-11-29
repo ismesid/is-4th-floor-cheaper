@@ -4,6 +4,6 @@ pandas>=2.2
 numpy>=1.26
 scipy>=1.13
 statsmodels>=0.14
-scikit-learn>=1.5
+scikit-learn==1.9.1  # EX01、EX02 要求固定版本
 matplotlib>=3.8
 requests>=2.31
