@@ -42,10 +42,10 @@
 | inclass_analysis | IN02 | 雙因子 ANOVA:忌諱還是電梯(主要假設 H-P1) | `ismesid` | v7 | 完成 | `IN02-v7-locked` | 確認樣本已執行(2026-11-30) |
 | inclass_analysis | IN03 | 複迴歸：控制條件後的 4 樓效果(主要假設 H-P2) | `ismesid` | v6 | 完成 | `IN03-v6-locked` | 確認樣本已執行(2026-11-30) |
 | inclass_analysis | IN04 | 子樣本與敏感度分析(小組提出的分組想法) | `ismesid` | v4 | 完成 | `IN04-v4-locked` | 確認樣本已執行(2026-11-30) |
-| extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v6 | 鎖定(依最後審查) | `EX01-v6-locked` | |
+| extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v6 | 完成 | `EX01-v6-locked` | 確認樣本已執行(2026-11-30,選出 RF) |
 | extra_analysis | EX02 | k-means 分群 | `ismesid` | v4 | 完成 | `EX02-v4-locked` | 確認樣本已執行(2026-11-30) |
 | extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 完成 | `EX03-v4-locked` | 試跑與探索完成(2026-11-30 00:24) |
-| extra_analysis | EX05 | 經緯度與捷運距離(事後探索) | `ismesid` | v3 | 鎖定(依最後審查修正)，**是否執行待決定** | | |
+| extra_analysis | EX05 | 經緯度與捷運距離(事後探索) | `ismesid` | v3 | 鎖定(依最後審查修正)，**是否執行待決定** | `EX05-v3-locked` | |
 
 狀態依序是：未開始 → 草稿 → 第一次審查 → 修改中 → 第二次審查 → 待使用者確認 → 鎖定 → 執行中 → 完成(另有：偏離，需新版本)。
 
@@ -149,3 +149,4 @@ plan/
 | 2026-11-30 00:24 | EX03 試跑(全部跑完)與探索完成；探索衍生計畫：無；確認樣本開跑條件成立 |
 | 2026-11-30 | 確認樣本執行:IN01、IN02、IN03、主要假設合併、IN04、EX02(第一階段先 commit 再跑第二階段)完成;EX01 執行中 |
 | 2026-11-30 | 新增 EX05(事後探索)v1→v3,依最後審查修正後鎖定；是否執行待小組決定。估價器(MVP)只用 EX01 選出的模型(`ismesid` 決定不購買地址定位 API) |
+| 2026-11-30 | EX01 確認樣本完成(RF 的 MAPE 12.8%,迴歸 15.4%,kNN 19.1%;選出 RF)。所有已鎖定計畫的確認樣本分析完成。EX04(同棟比較，事後探索)v1 審查中 |
