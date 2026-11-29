@@ -1,0 +1,66 @@
+{
+ "k": 2,
+ "estimable": [
+  1,
+  2
+ ],
+ "terms": {
+  "1": [
+   "f4",
+   "age",
+   "I(age ** 2)",
+   "C(district)",
+   "floor_c",
+   "I(floor_c ** 2)",
+   "top",
+   "f1",
+   "f2",
+   "total_floors",
+   "elevator",
+   "tower",
+   "elevator:floor_c",
+   "elevator:I(floor_c ** 2)",
+   "elevator:top",
+   "np.log(area_ping)",
+   "rooms",
+   "has_mgmt",
+   "has_park",
+   "has_roof_ext",
+   "has_mezz",
+   "has_other_ext",
+   "has_furnish",
+   "C(quarter)"
+  ],
+  "2": [
+   "f4",
+   "age",
+   "I(age ** 2)",
+   "C(district)",
+   "floor_c",
+   "I(floor_c ** 2)",
+   "top",
+   "f1",
+   "f2",
+   "total_floors",
+   "elevator",
+   "tower",
+   "elevator:floor_c",
+   "elevator:I(floor_c ** 2)",
+   "elevator:top",
+   "np.log(area_ping)",
+   "rooms",
+   "has_mgmt",
+   "has_park",
+   "has_roof_ext",
+   "has_mezz",
+   "has_other_ext",
+   "has_furnish",
+   "C(quarter)"
+  ]
+ },
+ "sha256": "38fa5ba0c52ed216d131df82ce726c60c93fae9fabfbe7dd2edd145776529fca",
+ "names": {
+  "1": "群 1:有電梯・屋齡 18 年・32 坪・15 層",
+  "2": "群 2:無電梯・屋齡 44 年・27 坪・5 層"
+ }
+}
