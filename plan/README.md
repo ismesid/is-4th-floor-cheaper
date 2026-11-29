@@ -18,7 +18,7 @@
 ## 目前狀態
 
 - **最新計畫**:PRE01 v2、PRE02 v3 已**鎖定**(2026-11-27,tag `PRE01-v2-locked`、`PRE02-v3-locked`)。其餘 7 份仍是 v1 草稿。
-- **下一步**:下游計畫(IN01–IN04、EX01–EX03)依 PRE01 v2、PRE02 v3 修改並送審。EX03 只依賴 PRE01、PRE02,可以最先鎖定並在探索樣本上執行。
+- **下一步**:下游計畫(IN01–IN04、EX01–EX03)依 PRE01 v2、PRE02 v3 修改並送審。EX03 只依賴 PRE01、PRE02,可以最先鎖定；但要等 IN01–IN04、EX01、EX02 全部鎖定或撤回後才執行(EX03 v3 第 7 節)。
 - **前處理已完成**(2026-11-29):主要分析樣本 72,008 筆；探索 12,322 筆、確認 59,686 筆(main)。`data/processed/` 待 `ismesid` 上傳雲端並填入 `data/README.md`。
 - **連帶要改的下游計畫**(PRE02 v3 第三次審查 S5、S6 補充:IN01 的 Welch t 檢定要改成 OLS + 叢集穩健標準誤；各計畫第 7 節同時寫出雙尾 m 與 TOST m;IN03 補 H-P1/H-P2 對照表):IN02 的判讀改用 PRE02 v2 的分類表(「Holm 後顯著」);IN03 的 M4 不可同時放 `elevator` 和 `C(btype)`;IN03、IN04 要寫明用哪一個增建變數;IN04 S5、S6 改用 PRE01 v2 的旗標、`age0`/`age_neg` 和 `price_ping_total`;各計畫第 7 節寫出各族的 m。
 
