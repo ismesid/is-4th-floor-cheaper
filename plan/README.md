@@ -38,17 +38,32 @@
 |---|---|---|---|---|---|---|---|
 | preprocessing | PRE01 | 資料清理與變數定義 | `ismesid` | v2 | 完成 | `PRE01-v2-locked` | 程式完成(PR #4,2026-11-29) |
 | preprocessing | PRE02 | 樣本切分與分析總則 | `ismesid` | v3 | 完成 | `PRE02-v3-locked` | 程式完成(PR #5,2026-11-29) |
-| inclass_analysis | IN01 | t 檢定：現象確認 | `ismesid` | v4 | 第三次審查通過，整體方向審查中 | | |
+| inclass_analysis | IN01 | t 檢定：現象確認 | `ismesid` | v4 | 鎖定(依整體方向審查) | `IN01-v4-locked` | |
 | inclass_analysis | IN02 | 雙因子 ANOVA:忌諱還是電梯(主要假設 H-P1) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | inclass_analysis | IN03 | 複迴歸：控制條件後的 4 樓效果(主要假設 H-P2) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | inclass_analysis | IN04 | 子樣本與敏感度分析(小組提出的分組想法) | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | extra_analysis | EX01 | 估價模型:Random Forest、kNN 與迴歸比較 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
 | extra_analysis | EX02 | k-means 分群 | `ismesid` | v2 | 修改中(第一次審查：需修改) | | |
-| extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 修改中(待第三次審查) | | |
+| extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 鎖定(依整體方向審查) | `EX03-v4-locked` | |
 
 狀態依序是：未開始 → 草稿 → 第一次審查 → 修改中 → 第二次審查 → 待使用者確認 → 鎖定 → 執行中 → 完成(另有：偏離，需新版本)。
 
 **依賴關係**:PRE01 → PRE02 → IN01–IN03 → IN04;EX01、EX02 依賴 IN03 的模型式;EX03 只依賴 PRE01、PRE02,但要等 IN01–IN04、EX01、EX02 全部鎖定或撤回後才執行。
+
+## 確認樣本的開跑條件(EX03 v4 第 7 節，鎖定時寫入)
+
+確認樣本第一次執行任何涉及價格的程式之前，以下全部要成立:
+1. IN01–IN04、EX01、EX02 全部鎖定或撤回(PRE02 v3)。
+2. EX03 已執行完成，本節下方已記錄：執行完成日期、探索衍生計畫清單(或「無」)、截止點(= 確認樣本第一次執行的時間)。
+3. 清單中的探索衍生計畫都已鎖定或撤回。
+
+另外:**EX03 開始執行之後，IN01–IN04、EX01、EX02 中已鎖定的計畫一律不得撤回。**
+
+| 項目 | 內容 |
+|---|---|
+| EX03 執行完成日期 | (未執行) |
+| 探索衍生計畫清單 | (未執行) |
+| 截止點(確認樣本第一次執行) | (未執行) |
 
 ## 小組疑慮與對應計畫(11/20 對話紀錄)
 
@@ -128,3 +143,4 @@ plan/
 | 2026-11-27 | PRE01 v2、PRE02 v3 鎖定:PR #1 由組員 `james20051004-ship-it` 合併(merge commit `9a46dc1`)。GitHub 上未留下 Approve 審核紀錄，經負責人 `ismesid` 決定，以組員合併視為確認，打 tag `PRE01-v2-locked`、`PRE02-v3-locked` |
 | 2026-11-29 | PRE01 清理程式、PRE02 切分程式完成並執行(`ismesid`);結果見 `analysis/preprocessing/PRE01/`、`PRE02/` |
 | 2026-11-29 | 規則:新增整體方向審查，通過後可由 AI 合併並鎖定(`ismesid` 授權) |
+| 2026-11-29 | IN01 v4、EX03 v4 通過方法審查與整體方向審查，依整體方向審查鎖定(tag `IN01-v4-locked`、`EX03-v4-locked`);README 加入確認樣本的開跑條件 |
