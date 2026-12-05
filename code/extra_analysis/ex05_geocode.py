@@ -6,6 +6,7 @@
 用法:
     python code/extra_analysis/ex05_geocode.py upload            # 產生 TGOS 批次上傳檔
     python code/extra_analysis/ex05_geocode.py stations          # 下載 TDX 捷運站點位(需環境變數 TDX_CLIENT_ID、TDX_CLIENT_SECRET)
+    python code/extra_analysis/ex05_geocode.py tdxlog            # 依已下載的 TDX 檔案補寫下載紀錄
     python code/extra_analysis/ex05_geocode.py merge             # 合併 TGOS 比對結果 → data/processed/geocode.csv
     共同選項:--root 路徑(預設為 repo 根目錄；測試時指向假資料的暫存資料夾)
 
@@ -115,17 +116,29 @@ def cmd_stations(root: Path) -> None:
     tok = requests.post("https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token",
                         data={"grant_type": "client_credentials", "client_id": cid, "client_secret": sec},
                         timeout=60).json()["access_token"]
-    today = dt.date.today().isoformat()
-    log = []
     for op in LINE_RULES:
+        # 分析只用 Station(點位);StationOfLine(路線站序)只供核對，下載失敗不停止
         for kind in ("Station", "StationOfLine"):
             p = out / f"{kind}_{op}.json"
-            p.write_bytes(tdx_get(f"https://tdx.transportdata.tw/api/basic/v2/Rail/Metro/{kind}/{op}?%24format=JSON", tok))
-            log.append({"檔案": p.name, "下載日期": today, "SHA-256": sha256(p)})
-    pd.DataFrame(log).to_csv(out / "下載紀錄.csv", index=False, encoding="utf-8", lineterminator="\n")
+            try:
+                p.write_bytes(tdx_get(f"https://tdx.transportdata.tw/api/basic/v2/Rail/Metro/{kind}/{op}?%24format=JSON", tok))
+            except requests.HTTPError as e:
+                if kind == "Station":
+                    raise
+                print(f"警告:{p.name} 下載失敗({e}),分析不需要這個檔案")
+    cmd_tdxlog(root)
     st = stations_table(root)
     print(st.groupby("line").size().to_string())
     print(f"納入路線的車站點位 {len(st)} 個；下載紀錄見 {out / '下載紀錄.csv'}")
+
+
+def cmd_tdxlog(root: Path) -> None:
+    """依已下載的 TDX 檔案寫下載紀錄(下載日期 = 檔案修改日期)。"""
+    out = root / "data" / "processed" / "EX05" / "tdx"
+    log = pd.DataFrame([{"檔案": p.name, "下載日期": dt.date.fromtimestamp(p.stat().st_mtime).isoformat(),
+                         "SHA-256": sha256(p)} for p in sorted(out.glob("*.json"))])
+    log.to_csv(out / "下載紀錄.csv", index=False, encoding="utf-8", lineterminator="\n")
+    print(log.to_string(index=False))
 
 
 def stations_table(root: Path) -> pd.DataFrame:
@@ -201,8 +214,8 @@ def read_result(f: Path) -> pd.DataFrame:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["upload", "stations", "merge"])
+    ap.add_argument("cmd", choices=["upload", "stations", "tdxlog", "merge"])
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args()
     r = Path(a.root)
-    {"upload": cmd_upload, "stations": cmd_stations, "merge": cmd_merge}[a.cmd](r)
+    {"upload": cmd_upload, "stations": cmd_stations, "tdxlog": cmd_tdxlog, "merge": cmd_merge}[a.cmd](r)
