@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4 樓真的比較便宜嗎?簡易估價器</title>
-<!-- 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.7 節 -->
+<!-- 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.7 節;「和同區典型房子比」依據 v4.md(tag: EX06-v4-locked)第 6.8 節 -->
 <style>
 .viz-root {
   color-scheme: light;
@@ -51,6 +51,8 @@ th, td { border-bottom: 1px solid var(--grid); padding: 4px 8px; text-align: rig
 th:first-child, td:first-child { text-align: left; }
 .chart-wrap { position: relative; }
 .tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+.ex-row text.same { fill: var(--text-secondary); }
+.ex-row:hover rect.bg { fill: var(--grid); }
 .legend { display: flex; gap: 18px; font-size: .88rem; margin-bottom: 6px; }
 svg text { fill: var(--text-secondary); font-size: 12px; }
 footer { color: var(--text-secondary); font-size: .8rem; }
@@ -110,6 +112,25 @@ footer li { margin: 2px 0; }
         </div>
       </div>
       <p class="note" id="err-note"></p>
+    </div>
+
+    <div class="card" id="explain">
+      <h2>和同區的典型房子比，哪些條件讓估價變高或變低?</h2>
+      <p id="ex-head"></p>
+      <div id="ex-warns"></div>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--series-1)"></span> Random Forest</span>
+        <span><span class="swatch" style="background:var(--series-2)"></span> 迴歸</span>
+        <span class="hint">往右：讓估價比典型房子高；往左：讓估價比典型房子低(萬元/坪)</span>
+      </div>
+      <div class="chart-wrap"><svg id="ex-chart" width="100%" role="img"></svg><div class="tooltip" id="ex-tip"></div></div>
+      <p class="note" id="ex-district"></p>
+      <ul class="hint" id="ex-notes">
+        <li>這是模型對這間房子的描述，不是因果：例如把無電梯改成有電梯，實際房價不一定會變這麼多。一次只換一組條件，各組的影響會因比較基準而不同；交互作用是分不開的部分。</li>
+        <li>建物型態和電梯在資料中幾乎分不開(公寓幾乎都沒有電梯)，所以一起換。</li>
+        <li>這是這一間房子和同區典型房子的差異，不是整體的變數重要度。整體來看，行政區最重要，其次是屋齡、電梯(報告第四章)。</li>
+      </ul>
+      <details><summary>表格檢視</summary><div id="ex-table"></div></details>
     </div>
 
     <div class="card" id="four">

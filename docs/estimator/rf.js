@@ -1,4 +1,5 @@
-// 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.6、6.7 節
+// 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.6、6.7 節;
+// explain() 依據 v4.md(tag: EX06-v4-locked)第 6.8 節
 // 估價器的預測核心：讀模型、由表單原始欄位算衍生欄位、RF 與迴歸預測。
 // 網站(app.js)與一致性檢查(code/tests/ex06_check.mjs)共用這一份程式。
 
@@ -86,4 +87,32 @@ export function predictReg(d, meta) {
 export function predictBoth(raw, model, meta) {
   const d = derive(raw, meta);
   return { d, rf: predictRF(model, rfVector(d, meta)), reg: predictReg(d, meta) };
+}
+
+const same = (a, b) => (typeof a === "string" && Number.isNaN(Number(a))) || (typeof b === "string" && Number.isNaN(Number(b)))
+  ? String(a) === String(b) : Number(a) === Number(b);
+
+/**
+ * v4 第 6.8 節：這間房子(raw)和同區典型房子(ref)的差異，拆成各組的影響(萬元/坪)。
+ * 第 g 組的影響 = P(x) − P(x 但第 g 組換成典型房子的值);交互作用 = [P(x) − P(x_ref)] − Σ 各組。
+ * 行政區另外和 37 區的簡單平均比較；迴歸的「4」標籤列只在 f4(x) ≠ f4(x_ref) 時計算。
+ */
+export function explain(raw, ref, groups, model, meta) {
+  const P = (r) => { const p = predictBoth(r, model, meta); return { rf: Math.exp(p.rf), reg: Math.exp(p.reg) }; };
+  const x = P(raw), xr = P({ ...ref, district: raw.district, quarter: raw.quarter });
+  const rows = groups.map(({ name, fields }) => {
+    const y = { ...raw };
+    for (const f of fields) y[f] = ref[f];
+    const p = P(y);
+    return { name, fields, same: fields.every((f) => same(raw[f], ref[f])), rf: x.rf - p.rf, reg: x.reg - p.reg };
+  });
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const inter = { rf: x.rf - xr.rf - sum("rf"), reg: x.reg - xr.reg - sum("reg") };
+  let drf = 0, dreg = 0;
+  for (const d of meta.districts) { const p = P({ ...raw, district: d }); drf += p.rf; dreg += p.reg; }
+  const district = { rf: x.rf - drf / meta.districts.length, reg: x.reg - dreg / meta.districts.length };
+  const f4x = Number(raw.floor) === 4 ? 1 : 0, f4r = Number(ref.floor) === 4 ? 1 : 0;
+  const label = f4x === f4r ? null
+    : x.reg - Math.exp(predictReg(derive({ ...raw, f4_override: f4r }, meta), meta));
+  return { x, xr, rows, inter, district, label };
 }
