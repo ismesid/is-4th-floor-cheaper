@@ -1,9 +1,11 @@
 // 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.7 節;
-// 「和同區典型房子比」依據 v4.md(tag: EX06-v4-locked)第 6.8 節
+// 「和同區典型房子比」依據 v6.md(tag: EX06-v6-locked)第 6.8 節
 // 估價器介面。預測一律呼叫 rf.js(和一致性檢查同一份程式)。
 import { explain, parseModel, predictBoth } from "./rf.js";
 
 // 主要假設二(IN03 M5 的 f4,確認樣本)— 報告結論，固定文字
+// v6 第 6.8 節：交互作用列的說明(固定文字)
+const INTER_NOTE = "交互作用：這間房子和典型房子有兩個以上的條件不同時，模型中這些條件的影響會互相放大或抵銷；一次只換一組會把共同的部分重複計算，這一列就是扣回來的部分，所以可能比單一條件還大。上面各列加起來再加上這一列，才等於這間房子和典型房子的差距。迴歸的這一列只來自兩個地方：迴歸在 log 尺度相加，換成萬元/坪後各組的影響變成百分比相乘；以及電梯 × 樓層的交互作用項(電梯和樓層位置都和典型房子不同時)。";
 const HP2 = { est: "+0.43%", ci: "−0.08% ~ +0.95%" };
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d = 1) => x == null || Number.isNaN(x) ? "—" : x.toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -231,7 +233,7 @@ function explainCard(raw) {
       rows.push({ name: "　其中「4」標籤", rf: null, reg: e.label, sub: true,
         tip: "只有迴歸能拆：就是主要假設二的估計(+0.43%),每間房子的百分比相同。RF 無法把「4」和樓層高低分開。" });
   }
-  rows.push({ name: "交互作用", rf: e.inter.rf, reg: e.inter.reg, tip: "分不開的部分：全部的差 − 各組加總" });
+  rows.push({ name: "交互作用", rf: e.inter.rf, reg: e.inter.reg, tip: "分不開的部分：全部的差 − 各組加總。" + INTER_NOTE });
 
   $("ex-district").textContent =
     `行政區(不在上圖的加總中):同一間房子放在${dname},比放在 37 個行政區的簡單平均 RF ${sgn(e.district.rf)}、迴歸 ${sgn(e.district.reg)} 萬元/坪` +
