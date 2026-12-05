@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 樓真的比較便宜嗎?簡易估價器</title>
+<!-- 依據 plan/extra_analysis/EX06_估價器網站/v2.md(tag: EX06-v2-locked)第 6.7 節 -->
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dedede;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e6e6e6; --series-1: #257de0; --series-2: #f47230;
+  --warn-bg: #fff4d6; --warn-ink: #6b4a00; --accent-bg: #eef4fc;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #2c2c2c; --series-1: #338ced; --series-2: #e76624;
+    --warn-bg: #3a2f10; --warn-ink: #f3d68a; --accent-bg: #15233a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 24px 16px 48px; line-height: 1.6; }
+main { max-width: 980px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.sub { color: var(--text-secondary); margin: 0 0 20px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
+label { display: flex; flex-direction: column; font-size: .9rem; color: var(--text-secondary); gap: 4px; }
+label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text-primary); }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.hint { font-size: .78rem; color: var(--text-secondary); }
+.checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+button { grid-column: 1 / -1; justify-self: start; font: inherit; font-weight: 600; padding: 8px 28px; border: 0; border-radius: 6px; background: var(--series-1); color: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tile .name { font-size: .9rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tile .big { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .unit { font-size: 1rem; font-weight: 400; color: var(--text-secondary); }
+.tile .row { font-variant-numeric: tabular-nums; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; font-size: .92rem; }
+.note { background: var(--accent-bg); border-radius: 6px; padding: 10px 14px; margin: 12px 0 0; font-size: .92rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
+th, td { border-bottom: 1px solid var(--grid); padding: 4px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.chart-wrap { position: relative; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+.legend { display: flex; gap: 18px; font-size: .88rem; margin-bottom: 6px; }
+svg text { fill: var(--text-secondary); font-size: 12px; }
+footer { color: var(--text-secondary); font-size: .8rem; }
+footer li { margin: 2px 0; }
+#status { color: var(--text-secondary); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+  <h1>4 樓真的比較便宜嗎?簡易估價器</h1>
+  <p class="sub">臺北市、新北市住宅(實價登錄 112 年第 4 季 – 115 年第 3 季)。統計課期末專題的示範，<strong>不是正式鑑價</strong>。</p>
+
+  <section class="card">
+    <h2>房屋條件</h2>
+    <p id="status">模型載入中…</p>
+    <form id="form">
+      <label>行政區<select name="district" required></select></label>
+      <label>建物型態
+        <select name="btype"><option>公寓</option><option>華廈</option><option selected>住宅大樓</option></select>
+      </label>
+      <label>樓層<input name="floor" type="number" min="1" step="1" value="5" required></label>
+      <label>總樓層<input name="total_floors" type="number" min="1" step="1" value="12" required></label>
+      <label>屋齡(年)<input name="age" type="number" min="0" step="0.1" value="20" required></label>
+      <label>坪數<input name="area_ping" type="number" min="1" step="0.01" value="30" required>
+        <span class="hint">建物登記總坪數(含公設)扣除車位坪數；權狀坪數含車位時請先扣除</span></label>
+      <label>房數<input name="rooms" type="number" min="0" step="1" value="3" required></label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="elevator" checked>有電梯</label>
+        <label class="check"><input type="checkbox" name="has_mgmt" checked>有管理組織</label>
+        <label class="check"><input type="checkbox" name="has_park">有車位</label>
+        <label class="check"><input type="checkbox" name="has_roof_ext">頂樓增建</label>
+        <label class="check"><input type="checkbox" name="has_mezz">夾層</label>
+        <label class="check"><input type="checkbox" name="has_other_ext">其他增建</label>
+        <label class="check"><input type="checkbox" name="has_furnish">含裝潢</label>
+      </div>
+      <button type="submit" id="go" disabled>估價</button>
+    </form>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <h2>估價結果 <span class="hint" id="qnote"></span></h2>
+      <div id="warns"></div>
+      <div class="tiles">
+        <div class="tile">
+          <div class="name"><span class="swatch" style="background:var(--series-1)"></span>Random Forest(主要估價)</div>
+          <div class="big"><span id="rf-ping"></span> <span class="unit">萬元/坪</span></div>
+          <div class="row">總價 <strong id="rf-total"></strong> 萬元</div>
+          <div class="row">合理區間 <span id="rf-int"></span></div>
+          <div class="row hint" id="rf-int-total"></div>
+        </div>
+        <div class="tile">
+          <div class="name"><span class="swatch" style="background:var(--series-2)"></span>迴歸(對照)</div>
+          <div class="big"><span id="reg-ping"></span> <span class="unit">萬元/坪</span></div>
+          <div class="row">總價 <strong id="reg-total"></strong> 萬元</div>
+        </div>
+      </div>
+      <p class="note" id="err-note"></p>
+    </div>
+
+    <div class="card" id="four">
+      <h2>換成 4 樓會差多少?</h2>
+      <div id="four-body"></div>
+    </div>
+
+    <div class="card">
+      <h2>這間房子在每一層的估價</h2>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--series-1)"></span> Random Forest</span>
+        <span><span class="swatch" style="background:var(--series-2)"></span> 迴歸</span>
+      </div>
+      <div class="chart-wrap" id="chart-wrap"><svg id="chart" width="100%" height="300" role="img"></svg><div class="tooltip" id="tip"></div></div>
+      <p class="hint" id="chart-note"></p>
+      <details><summary>表格檢視</summary><div id="table"></div></details>
+    </div>
+  </section>
+
+  <footer class="card">
+    <ul id="prov"></ul>
+    <ul>
+      <li>資料來源：內政部不動產交易實價查詢服務網(政府資料開放授權條款),資料期間 112S4–115S3。</li>
+      <li>研究結論、方法與程式:<a href="https://github.com/ismesid/is-4th-floor-cheaper">GitHub repo</a>(計畫 EX01、EX06;報告 <code>report/final_report/</code>)。</li>
+    </ul>
+  </footer>
+</main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
