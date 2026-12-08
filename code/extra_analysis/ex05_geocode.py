@@ -34,6 +34,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = "plan/extra_analysis/EX05_經緯度與捷運距離/v3.md(tag EX05-v3-locked)"
 SCRIPT = "code/extra_analysis/ex05_geocode.py"
+UPLOAD_COLS = ["id", "Address", "Response_Address", "Response_X", "Response_Y"]
 BATCH = 10_000                       # TGOS 一般會員每日 1 萬筆(v3 第 9 節：批次大小可調整)
 OPEN_CUTOFF = "2026-09-30"           # 115/09/30
 ID_COLS = ["building_id", "split", "main", "cov_complete", "city", "bgroup"]
@@ -87,7 +88,9 @@ def cmd_upload(root: Path) -> None:
     for f in up.glob("batch_*.csv"):
         f.unlink()
     for k, g in b.groupby("batch"):
-        g[["id", "Address"]].to_csv(up / f"batch_{k:02d}.csv", index=False, encoding="utf-8-sig", lineterminator="\r\n")
+        # 欄位照 TGOS 門牌檔範本:id,Address,Response_Address,Response_X,Response_Y(後三欄留空，由 TGOS 填回)
+        g.assign(Response_Address="", Response_X="", Response_Y="")[UPLOAD_COLS].to_csv(
+            up / f"batch_{k:02d}.csv", index=False, encoding="utf-8-sig", lineterminator="\r\n")
     b[["id", "building_id", "Address", "prio", "batch"]].to_csv(out / "upload_index.csv", index=False,
                                                               encoding="utf-8", lineterminator="\n")
     pua = int(b["Address"].str.contains(r"[-]").sum())
