@@ -7,6 +7,7 @@
     python code/extra_analysis/ex05_geocode.py upload            # 產生 TGOS 批次上傳檔
     python code/extra_analysis/ex05_geocode.py stations          # 下載 TDX 捷運站點位(需環境變數 TDX_CLIENT_ID、TDX_CLIENT_SECRET)
     python code/extra_analysis/ex05_geocode.py tdxlog            # 依已下載的 TDX 檔案補寫下載紀錄
+    python code/extra_analysis/ex05_geocode.py mrt               # 合併啟用日期清單 → data/processed/mrt_stations.csv
     python code/extra_analysis/ex05_geocode.py merge             # 合併 TGOS 比對結果 → data/processed/geocode.csv、比對等級對照.md
     共同選項:--root 路徑(預設為 repo 根目錄；測試時指向假資料的暫存資料夾)
 
@@ -172,6 +173,12 @@ def build_station_file(root: Path) -> pd.DataFrame:
     m = m[m.open_date <= OPEN_CUTOFF].reset_index(drop=True)
     m.to_csv(root / "data" / "processed" / "mrt_stations.csv", index=False, encoding="utf-8", lineterminator="\n")
     return m
+
+
+def cmd_mrt(root: Path) -> None:
+    m = build_station_file(root)
+    print(m.groupby("line").size().to_string())
+    print(f"115/09/30 以前啟用的車站點位 {len(m)} 個 → data/processed/mrt_stations.csv")
 
 
 # ---------------------------------------------------------------- merge
@@ -343,8 +350,8 @@ def read_result(f: Path) -> pd.DataFrame:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["upload", "stations", "tdxlog", "merge"])
+    ap.add_argument("cmd", choices=["upload", "stations", "tdxlog", "mrt", "merge"])
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args()
     r = Path(a.root)
-    {"upload": cmd_upload, "stations": cmd_stations, "tdxlog": cmd_tdxlog, "merge": cmd_merge}[a.cmd](r)
+    {"upload": cmd_upload, "stations": cmd_stations, "tdxlog": cmd_tdxlog, "mrt": cmd_mrt, "merge": cmd_merge}[a.cmd](r)
