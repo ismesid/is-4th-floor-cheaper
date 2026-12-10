@@ -1,8 +1,8 @@
 # 依據 plan/extra_analysis/EX05_經緯度與捷運距離/v3.md(tag: EX05-v3-locked)第 3、4、6、7 節
 """EX05 位置特徵與分析(事後探索)。
 
-目前實作 Q6b(M5 加入到捷運站的距離後，4 樓係數的變化，只做描述)。
-Q6(估價比較)依 v3 第 1 節的執行順序，等小組決定後再加入。
+Q6b:M5 加入到捷運站的距離後，4 樓係數的變化(只做描述)。
+Q6:讀取 ex05_q6.py 在 GPU 上產生的各折 MAPE(data/processed/EX05/q6_folds.csv),做檢定並寫進結果。
 
 用法:python code/extra_analysis/ex05_location.py [--outdir 路徑] [--no-git-check]
     --no-git-check 只供假資料測試：跳過「比對等級對照.md、mrt_open_dates.csv 已 commit」的檢查。
@@ -108,6 +108,54 @@ def q6b(feat: pd.DataFrame) -> tuple[list[str], pd.DataFrame, dict]:
     return provenance(PLAN, SCRIPT, s), tab, info
 
 
+Q6_FOLDS = ROOT / "data" / "processed" / "EX05" / "q6_folds.csv"
+Q6_GROUP = {"loc": "主要結果(200 公尺方格分組)", "bld": "敏感度(建物分組，同 EX01)"}
+
+
+def q6_report(outdir: Path) -> list[str]:
+    """v3 第 6 節 Q6 第 4、5 點：各方法「有位置 − 沒有位置」10 折 MAPE 差，Nadeau–Bengio 修正成對 t 檢定、Holm(m = 3)、95% CI。
+    各折 MAPE 由 code/extra_analysis/ex05_q6.py run 在 GPU 上產生。"""
+    import math
+    from scipy import stats
+    from report import holm
+    if not Q6_FOLDS.exists():
+        return ["## Q6:加入位置特徵後的估價誤差", "", "- 尚未執行(`data/processed/EX05/q6_folds.csv` 不存在)。", ""]
+    env = [ln[2:] for ln in Q6_FOLDS.read_text(encoding="utf-8").splitlines() if ln.startswith("# ")]
+    F = pd.read_csv(Q6_FOLDS, comment="#")
+    assert len(F) == 120, f"q6_folds.csv 應有 120 列(2 分組 × 2 版本 × 3 方法 × 10 折),實際 {len(F)}"
+    md = ["## Q6:加入位置特徵後的估價誤差", "",
+          "- 各折 MAPE 由 `code/extra_analysis/ex05_q6.py run` 產生；RF、kNN 以 cuML(GPU)執行，數字不會和 EX01 的 sklearn 結果完全相同。"
+          "同一分組下，有 / 沒有位置特徵兩個版本用同一套實作與同一份切分。"] + [f"- {x}" for x in env] + [""]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for ax, (g, gname) in zip(axes, Q6_GROUP.items()):
+        sub = F[F.grouping == g]
+        tests = []
+        for meth in ("迴歸", "RF", "kNN"):
+            a = sub[(sub.method == meth) & (sub.version == "base")].sort_values("fold")
+            b = sub[(sub.method == meth) & (sub.version == "loc")].sort_values("fold")
+            d = b.MAPE.values - a.MAPE.values
+            rho = float(np.mean(a.n_test.values / a.n_train.values))
+            se = math.sqrt((1 / len(d) + rho) * d.var(ddof=1))
+            t = d.mean() / se
+            p = float(2 * stats.t.sf(abs(t), len(d) - 1))
+            q = stats.t.ppf(0.975, len(d) - 1)
+            tests.append({"方法": meth, "MAPE 沒有位置": a.MAPE.mean(), "MAPE 有位置": b.MAPE.mean(), "差(有−沒有)": d.mean(),
+                          "95% CI 下": d.mean() - q * se, "95% CI 上": d.mean() + q * se, "t": t, "p": p})
+            ax.plot(a.fold, a.MAPE, marker="o", ls="--", label=f"{ {'迴歸': 'Regression'}.get(meth, meth)} base")
+            ax.plot(b.fold, b.MAPE, marker="o", label=f"{ {'迴歸': 'Regression'}.get(meth, meth)} + location")
+        for x, h in zip(tests, holm([x["p"] for x in tests])):
+            x["Holm 後"] = h
+        ax.set_title({"loc": "200 m grid groups (main)", "bld": "building groups (sensitivity)"}[g])
+        ax.set_xlabel("fold")
+        md += [f"### {gname}", "", md_table(pd.DataFrame(tests)), "",
+               "- 各折 RF 選出的超參數(沒有 / 有位置):" + "、".join(sub[(sub.method == "RF") & (sub.version == "base")].sort_values("fold").params)
+               + " / " + "、".join(sub[(sub.method == "RF") & (sub.version == "loc")].sort_values("fold").params), ""]
+    axes[0].set_ylabel("MAPE"); axes[1].legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(outdir / "圖" / "Q6各折MAPE.png", dpi=150); plt.close(fig)
+    md += ["- 結論以主要結果(200 公尺方格分組)為準；這是事後探索，不改變第四章選出的估價器。", ""]
+    return md
+
+
 def main(outdir: Path, git_check: bool) -> None:
     if git_check:
         check_committed()
@@ -141,6 +189,7 @@ def main(outdir: Path, git_check: bool) -> None:
     q = info["sample"].drop_duplicates("building_id").dist_mrt
     md += ["## 建物到最近捷運站的距離(Q6b 樣本，建物層級)", "",
            md_table(q.describe(percentiles=[.1, .25, .5, .75, .9]).rename("公尺").reset_index()), ""]
+    md += q6_report(outdir)
     (outdir / "結果.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
 
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -148,7 +197,9 @@ def main(outdir: Path, git_check: bool) -> None:
     ax.set_xlabel("distance to nearest MRT station (m, clipped at 5000)"); ax.set_ylabel("buildings")
     fig.tight_layout(); fig.savefig(outdir / "圖" / "捷運距離分布.png", dpi=150); plt.close(fig)
     (outdir / "出處.md").write_text("\n".join(["# EX05 圖片出處", "", HEADER, ""] + [f"- {x}" for x in prov] + [
-        "", "- `圖/捷運距離分布.png`:Q6b 樣本中建物到最近捷運站點位的直線距離(5,000 公尺以上併入最右側)"]),
+        "", "- `圖/捷運距離分布.png`:Q6b 樣本中建物到最近捷運站點位的直線距離(5,000 公尺以上併入最右側)"]
+        + (["- `圖/Q6各折MAPE.png`:Q6 各方法有 / 沒有位置特徵的各折 MAPE(各折 MAPE 由 ex05_q6.py 在 GPU 上產生)"]
+           if Q6_FOLDS.exists() else [])),
         encoding="utf-8", newline="\n")
     print(f"EX05 Q6b 完成:4 樓 {a:.2f}% → {b:.2f}%")
 
