@@ -46,7 +46,7 @@
 | extra_analysis | EX02 | k-means 分群 | `ismesid` | v4 | 完成 | `EX02-v4-locked` | 確認樣本已執行(2026-11-30) |
 | extra_analysis | EX03 | 探索性分析：樓層價格輪廓(只用探索樣本) | `ismesid` | v4 | 完成 | `EX03-v4-locked` | 試跑與探索完成(2026-11-30 00:24) |
 | extra_analysis | EX04 | 同棟比較：建物固定效果與 LMM(事後探索) | `ismesid` | v2 | 完成 | `EX04-v2-locked` | 確認樣本已執行(2026-11-30) |
-| extra_analysis | EX05 | 經緯度與捷運距離(事後探索) | `ismesid` | v3 | Q6b 完成；Q6 程式完成，待 GPU 執行 | `EX05-v3-locked` | TGOS 7 批全部完成(66,762 棟，成功 66,221 棟，99.2%) |
+| extra_analysis | EX05 | 經緯度與捷運距離(事後探索) | `ismesid` | v3 | 完成(Q6b、Q6) | `EX05-v3-locked` | TGOS 7 批全部完成(66,762 棟，成功 66,221 棟，99.2%) |
 | extra_analysis | EX06 | 估價器網站(EX01 的 RF 縮小後與迴歸放 GitHub Pages) | `ismesid` | v6 | 完成 | `EX06-v2-locked`、`EX06-v4-locked`、`EX06-v6-locked` | v2 已執行(2026-12-05);v4「和同區典型房子比」已上線(2026-12-06);網站 `docs/estimator/` |
 | extra_analysis | EX07 | 4 樓效果在各行政區是否不同(隨機斜率混合模型，事後探索) | `ismesid` | v2 | 完成 | `EX07-v2-locked` | 確認樣本已執行(2026-12-05) |
 
@@ -168,3 +168,4 @@ plan/
 | 2026-12-10 | EX05 Q6b 完成(事後探索):M5 樣本比對成功 59,197 筆 / 39,887 棟(99.2%);4 樓係數 +0.45% → 加入 ln_dist_mrt 後 +0.41%(−0.04 個百分點),不改變 H-P2 的結論 |
 | 2026-12-10 | EX05 TGOS 第 6 批完成(`ismesid`):重跑比對等級對照與 Q6b,全部建物成功率 84.3% → 99.2%(新北 77.2% → 99.1%);Q6b 樣本不含第 6 批建物，4 樓係數不變 |
 | 2026-12-10 | EX05 Q6 程式(`ismesid` 決定執行 Q6):RF、kNN 改以 cuML 在 GPU(Colab / Kaggle)執行；`ismesid` 決定這是實作細節，不另寫計畫版本、不寫 sklearn 版本。cuML 以分箱找切點(n_bins 128、max_depth 32、n_streams 1),數字不會和 EX01 完全相同，但同一分組下有 / 沒有位置特徵兩版用同一實作與同一切分。內外層折別在本機以 sklearn GroupKFold 先算好；迴歸設計矩陣已檢查和 statsmodels M5 相同 |
+| 2026-12-10 | EX05 Q6 完成(`ismesid`,事後探索):Kaggle Tesla T4、cuML 26.06,總計 13,468 秒。200 公尺方格分組(主要):加入位置特徵後 MAPE 迴歸 15.39% → 13.97%、RF 14.54% → 10.91%(−3.63 個百分點，95% CI −4.12 ~ −3.15,Holm 後 p = 1.2e-7)、kNN 20.55% → 13.80%;建物分組(敏感度)方向相同(RF 13.09% → 9.55%)。不改變 EX01 選出的估價器。各折結果 `data/processed/EX05/q6_folds.csv` 表頭 GPU 行因兩張 GPU 被拆成兩行，手動併回一行並修正程式 |

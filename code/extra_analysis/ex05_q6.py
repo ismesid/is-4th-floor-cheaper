@@ -236,7 +236,7 @@ def run(inp: Path, meta_path: Path, out: Path, test_cpu: bool) -> None:
     try:
         import subprocess
         env["GPU"] = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
-                                    capture_output=True, text=True).stdout.strip()
+                                    capture_output=True, text=True).stdout.strip().replace("\n", ", ")
     except Exception:
         env["GPU"] = "未知"
     lines = [f"# {k}: {v}" for k, v in env.items()]
