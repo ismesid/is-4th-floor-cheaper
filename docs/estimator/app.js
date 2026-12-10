@@ -114,7 +114,8 @@ function estimate(ev) {
   $("err-note").innerHTML =
     `交叉驗證的平均誤差(MAPE):Random Forest 約 ${(meta.rf.mape * 100).toFixed(1)}%、迴歸 ${meta.reg.mape == null ? "—" : (meta.reg.mape * 100).toFixed(1)}%;` +
     `RMSE:${fmt(meta.rf.rmse, 2)}、${fmt(meta.reg.rmse, 2)} 萬元/坪。RF 的誤差較小，所以以 RF 為主要估價。` +
-    `總價不含車位價格。`;
+    `總價不含車位價格。` +
+    `準確度以沒有參與訓練的資料評估；若查詢的物件本身是 112 年第 4 季至 115 年第 3 季已成交、在訓練資料中的交易，估價會偏向其成交價，看起來會比實際準確。`;
   explainCard(raw);
   fourFloor(raw, rf, reg, tf, floor);
   floorChart(raw, tf, floor);
