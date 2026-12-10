@@ -53,9 +53,13 @@ table.wide { width: 100%; }
 figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 78%; max-height: 92mm; }
 figcaption { font-size: 11pt; margin-top: 3pt; }
-code { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; }
-.src { font-size: 9pt; color: #333; margin: 2pt 0 8pt; }
-a { color: #000; text-decoration: none; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; white-space: nowrap; }
+.src { font-size: 9pt; color: #333; margin: 2pt 0 8pt; text-align: left; }
+.todo { color: #8A4F3F; }
+p.todo-p, li:has(code), p:has(code) { text-align: left; }
+p.keepnext { page-break-after: avoid; }
+figure.tall img { max-width: 100%; max-height: 215mm; }
+a { color: #000; text-decoration: none; white-space: nowrap; }
 h2.newpage { page-break-before: always; }
 ul.refs { list-style: none; padding-left: 2em; text-indent: -2em; text-align: left; }
 ul.refs li { margin-bottom: 4pt; }
@@ -114,8 +118,8 @@ def build_html(md_text: str, group: str, members: list[str]) -> str:
     body = body.replace("<!-- AUTHORS -->", head)
     # 短儲存格(標籤、數字)不換行，避免「忌諱 / 說」這種斷法；長句照常換行
     def short_cell(m):
-        text = re.sub(r"<[^>]+>", "", m.group(3))
-        if len(text) <= 16:
+        segs = [re.sub(r"<[^>]+>", "", x) for x in re.split(r"<br\s*/?>", m.group(3))]
+        if max(len(x) for x in segs) <= 16:
             return f'<{m.group(1)}{m.group(2)} class="nw">{m.group(3)}</{m.group(1)}>'
         return m.group(0)
     body = re.sub(r"<(td|th)([^>]*)>(.*?)</\1>", short_cell, body, flags=re.S)
@@ -129,11 +133,16 @@ def build_html(md_text: str, group: str, members: list[str]) -> str:
         if src.startswith("../"):
             src = (HERE / src).resolve().as_uri()
         cap = re.sub(r"^(圖 \d+)\s*", r"\1　", alt)
-        return f'<figure><img src="{src}" alt="{alt}"><figcaption>{cap}</figcaption></figure>'
+        cls = ' class="tall"' if "各行政區的 4 樓效果" in alt else ""
+        return f'<figure{cls}><img src="{src}" alt="{alt}"><figcaption>{cap}</figcaption></figure>'
     body = re.sub(r'<p><img alt="([^"]*)" src="([^"]*)"\s*/?></p>', fig, body)
     # 表標題
     body = re.sub(r"<p><strong>(表 [A-Z]?\d+)</strong>\s*(.*?)</p>", r'<p class="tcap">\1　\2</p>', body)
     # 來源
+    # 待補標記上色；只有粗體小標加冒號的段落不和下一段分頁
+    body = re.sub(r"【待補[^】]*】", lambda m: f'<span class="todo">{m.group(0)}</span>', body)
+    body = re.sub(r'<p>(<span class="todo">[^<]*</span>)</p>', lambda m: f'<p class="todo-p">{m.group(1)}</p>', body)
+    body = re.sub(r"<p>(<strong>[^<]*</strong>[:：])</p>", r'<p class="keepnext">\1</p>', body)
     body = re.sub(r"<blockquote>\s*<p>來源:(.*?)</p>\s*</blockquote>", r'<p class="src">資料來源：\1</p>', body, flags=re.S)
     # 摘要、關鍵詞
     body = body.replace("<h2>摘要</h2>", '<h2 class="abs">摘要</h2>')
