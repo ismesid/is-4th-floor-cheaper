@@ -46,7 +46,8 @@ li { margin: 0 0 2pt; }
 table { border-collapse: collapse; margin: 4pt auto 12pt; font-size: 10.5pt; line-height: 1.4;
         border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; page-break-inside: avoid; }
 th { border-bottom: 0.75px solid #000; padding: 4pt 7pt; text-align: center; font-weight: bold; }
-td { padding: 3pt 7pt; vertical-align: top; }
+td { padding: 3pt 7pt; vertical-align: top; text-align: left; }
+td:first-child { white-space: nowrap; }
 .tcap { text-align: center; font-size: 11pt; margin: 10pt 0 2pt; page-break-after: avoid; }
 figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 78%; max-height: 92mm; }
@@ -73,7 +74,7 @@ def _fullwidth(text: str) -> str:
     """中文語境的半形標點改為全形；數字中的逗號、英文文獻與數學式不變。"""
     def paren(m):
         pre, inner = m.group(1), m.group(2)
-        if re.fullmatch(r"[A-Z][^()]*\d{4}[a-z]?", inner):          # 文獻引用 (Holm, 1979)
+        if re.fullmatch(r"[A-Z][^()]*\d{4}[a-z]?|\d{4}[a-z]?", inner):          # 文獻引用 (Holm, 1979)
             return f"{pre}（{inner}）"
         if pre and re.match(r"[A-Za-z√]", pre) and not _cjk.search(inner):
             return m.group(0)                                       # ln(x)、N(0, τ²)
