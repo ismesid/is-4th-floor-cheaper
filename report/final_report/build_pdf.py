@@ -47,7 +47,8 @@ table { border-collapse: collapse; margin: 4pt auto 12pt; font-size: 10.5pt; lin
         border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; page-break-inside: avoid; }
 th { border-bottom: 0.75px solid #000; padding: 4pt 7pt; text-align: center; font-weight: bold; }
 td { padding: 3pt 7pt; vertical-align: top; text-align: left; }
-td:first-child { white-space: nowrap; }
+td:first-child, .nw { white-space: nowrap; }
+table.wide { width: 100%; }
 .tcap { text-align: center; font-size: 11pt; margin: 10pt 0 2pt; page-break-after: avoid; }
 figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 78%; max-height: 92mm; }
@@ -111,6 +112,17 @@ def build_html(md_text: str, group: str, members: list[str]) -> str:
             f'<p class="authors">{"".join(f"<span>{html.escape(m)}</span>" for m in members)}</p>'
             f'<p class="date">{date.today().year - 1911} 年 {date.today().month} 月</p>')
     body = body.replace("<!-- AUTHORS -->", head)
+    # 短儲存格(標籤、數字)不換行，避免「忌諱 / 說」這種斷法；長句照常換行
+    def short_cell(m):
+        text = re.sub(r"<[^>]+>", "", m.group(3))
+        if len(text) <= 16:
+            return f'<{m.group(1)}{m.group(2)} class="nw">{m.group(3)}</{m.group(1)}>'
+        return m.group(0)
+    body = re.sub(r"<(td|th)([^>]*)>(.*?)</\1>", short_cell, body, flags=re.S)
+    # 有長句的表格撐滿版面寬度，減少換行
+    def wide_table(m):
+        return m.group(0).replace("<table>", '<table class="wide">', 1) if "<td>" in m.group(0) or re.search(r"<td(?![^>]*nw)", m.group(0)) else m.group(0)
+    body = re.sub(r"<table>.*?</table>", wide_table, body, flags=re.S)
     # 圖：<p><img alt="圖 1 說明" src=...></p> → figure
     def fig(m):
         alt, src = m.group(1), m.group(2)
